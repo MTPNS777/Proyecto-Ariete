@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Ariete — Motor de Despeje</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #0a9ed4;
+    --accent2: #0b7ba8;
+    --green: #00c9a0;
+    --gold: #d4af77;
+    --text: #e2eaf5;
+    --muted: #5a7a9a;
+    --danger: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 9px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .topbar-actions {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .topbar-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .topbar-btn:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 16px 12px 8px;
+  }
+
+  .sidebar-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 8px;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: rgba(10, 158, 212, 0.12);
+    color: var(--accent);
+  }
+
+  .eq-category {
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .eq-category:hover {
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .eq-item {
+    padding: 4px 8px 4px 26px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .eq-item:hover {
+    color: var(--accent);
+    background: rgba(10, 158, 212, 0.06);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .version-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .main-header {
+    padding: 16px 24px 0;
+  }
+
+  .page-title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .steps-row {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+  }
+
+  .step-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  .step-card.active {
+    border-color: var(--accent);
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .step-card.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .step-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .step-desc {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .work-area {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    padding: 0 24px 16px;
+    overflow: hidden;
+  }
+
+  .center-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .right-panel {
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .eq-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .eq-input:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .vars-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .vars-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .var-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .var-chip:hover, .var-chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: black;
+    font-weight: bold;
+  }
+
+  .result-box {
+    background: var(--bg);
+    border: 1.5px solid var(--green);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .result-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+
+  .result-math {
+    font-size: 18px;
+    min-height: 50px;
+  }
+
+  .result-decimal {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: #1a2235;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .num-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .num-field label {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .num-field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    color: var(--text);
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, #0b7ba8, #0a9ed4);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .calc-btn:hover {
+    background: #0a9ed4;
+    color: black;
+  }
+
+  .final-result {
+    background: rgba(0, 201, 160, 0.06);
+    border: 1px solid rgba(0, 201, 160, 0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+  }
+
+  .final-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #00c9a0;
+  }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    color: #5a7a9a;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    color: #0a9ed4;
+  }
+
+  .statusbar {
+    height: 28px;
+    background: #111827;
+    border-top: 1px solid #1e2d45;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 10px;
+    color: #5a7a9a;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+
+  .dot-green { background: #00c9a0; box-shadow: 0 0 6px #00c9a0; }
+  .dot-blue { background: #0a9ed4; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div>
+      <div class="logo-text">PROYECTO ARIETE</div>
+      <div class="logo-sub">Ing. Hidráulica · UV Xalapa</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="topbar-btn" id="btn-nuevo">📄 Nuevo</button>
+    <button class="topbar-btn" id="btn-historial">🕐 Historial</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Módulos</div>
+      <div class="nav-item active">⚡ Calculadora</div>
+      <div class="nav-item">💧 Hidráulica</div>
+      <div class="nav-item">🌊 Hidrología</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Ecuaciones Guardadas</div>
+      <div class="eq-category">📁 HIDRÁULICA</div>
+      <div class="eq-item" data-equation="Q = V * A">Q = V · A</div>
+      <div class="eq-item" data-equation="Q = (1/n) * A * R**(2/3) * S**(1/2)">Manning</div>
+      <div class="eq-item" data-equation="hf = f * (L/D) * (V**2/(2*g))">Darcy-Weisbach</div>
+      <div class="eq-category" style="margin-top:4px;">📁 HIDROLOGÍA</div>
+      <div class="eq-item" data-equation="tc = 0.000325 * (Lc/(Sc**0.5))**0.77">Kirpich</div>
+      <div class="eq-category" style="margin-top:4px;">📁 GENERAL</div>
+      <div class="eq-item" data-equation="Q = C * I * A / 360">Método Racional</div>
+      <div class="eq-item" data-equation="F = gamma * hc * A">Empuje hidrostático</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="version-chip">Proyecto Ariete v1.0.0<br>UV · Ing. Civil · 2026</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="main-header">
+      <div class="page-title">Motor de Despeje Algebraico</div>
+      <div class="page-sub">Resuelve, despeja y analiza cualquier fórmula de ingeniería</div>
+    </div>
+
+    <div class="steps-row">
+      <div class="step-card" id="step1"><div class="step-num">1</div><div class="step-title">Ingresa ecuación</div><div class="step-desc">Escribe tu fórmula</div></div>
+      <div class="step-card" id="step2"><div class="step-num">2</div><div class="step-title">Selecciona variable</div><div class="step-desc">Haz clic en un chip</div></div>
+      <div class="step-card" id="step3"><div class="step-num">3</div><div class="step-title">Resultado analítico</div><div class="step-desc">Fórmula despejada</div></div>
+      <div class="step-card" id="step4"><div class="step-num">4</div><div class="step-title">Sustituir valores</div><div class="step-desc">Cálculo numérico</div></div>
+    </div>
+
+    <div class="work-area">
+      <div class="center-panel">
+        <div class="card">
+          <div class="card-title">⌨️ Ecuación de entrada</div>
+          <input class="eq-input" id="ecuacion-input" value="Q = (1/n) * A * R**(2/3) * S**(1/2)" />
+          <div class="vars-row">
+            <span class="vars-label">Variables detectadas:</span>
+            <div id="chips-container" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">✅ Solución analítica</div>
+          <div class="result-box">
+            <div class="result-label">FÓRMULA DESPEJADA — NOTACIÓN MATEMÁTICA</div>
+            <div class="result-math" id="formula-display">\( \text{Esperando ecuación...} \)</div>
+          </div>
+          <div class="result-decimal">
+            <span id="expresion-texto">---</span>
+            <button class="copy-btn" id="copy-analitico">📋</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔢 Sustitución numérica</div>
+          <div class="num-grid" id="num-grid-container"></div>
+          <button class="calc-btn" id="calcular-btn">▶ CALCULAR RESULTADO NUMÉRICO</button>
+          <div class="final-result">
+            <span id="final-label">Resultado =</span>
+            <span class="final-val" id="final-val">---</span>
+            <button class="copy-btn" id="copy-numerico">📋</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="card">
+          <div class="card-title">⭐ Fórmulas populares</div>
+          <div style="font-size: 12px; color: #5a7a9a; margin-bottom: 8px;">• Manning: Q = (1/n)·A·R^(2/3)·S^(1/2)</div>
+          <div style="font-size: 12px; color: #5a7a9a; margin-bottom: 8px;">• Continuidad: Q = V·A</div>
+          <div style="font-size: 12px; color: #5a7a9a; margin-bottom: 8px;">• Bernoulli: z₁+P₁/γ+V₁²/2g = z₂+P₂/γ+V₂²/2g</div>
+          <div style="font-size: 12px; color: #5a7a9a; margin-bottom: 8px;">• Darcy-Weisbach: hf = f·(L/D)·(V²/2g)</div>
+          <div style="font-size: 12px; color: #5a7a9a;">• Kirpich: tc = 0.000325·(Lc/Sc^0.5)^0.77</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ℹ️ Motor activo</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#5a7a9a; line-height:1.8;">
+            <div><span class="status-dot dot-green" style="display: inline-block;"></span> SymPy — activo</div>
+            <div><span class="status-dot dot-blue" style="display: inline-block;"></span> MathJax — renderizando</div>
+            <div>📐 Ecuación: lista</div>
+            <div>✅ Despeje exitoso</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <div class="status-item">🟢 Motor SymPy activo</div>
+  <div class="status-item">🔵 MathJax cargado</div>
+  <div class="status-item">📐 Sistema SI (m, kg, s)</div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const eqInput = document.getElementById('ecuacion-input');
+  const chipsContainer = document.getElementById('chips-container');
+  const formulaDisplay = document.getElementById('formula-display');
+  const expresionTexto = document.getElementById('expresion-texto');
+  const numGrid = document.getElementById('num-grid-container');
+  const calcularBtn = document.getElementById('calcular-btn');
+  const finalVal = document.getElementById('final-val');
+  const finalLabel = document.getElementById('final-label');
+  let currentVariable = null;
+
+  function actualizarChips(variables) {
+    if (!variables || variables.length === 0) {
+      chipsContainer.innerHTML = '<span style="color:#5a7a9a;">(escribe una ecuación)</span>';
+      return;
+    }
+    chipsContainer.innerHTML = '';
+    variables.forEach(v => {
+      const chip = document.createElement('div');
+      chip.className = 'var-chip';
+      chip.textContent = v;
+      chip.onclick = () => {
+        document.querySelectorAll('.var-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        currentVariable = v;
+        despejar(currentVariable);
+      };
+      chipsContainer.appendChild(chip);
+    });
+    if (currentVariable && variables.includes(currentVariable)) {
+      const selected = Array.from(chipsContainer.children).find(c => c.textContent === currentVariable);
+      if (selected) selected.classList.add('selected');
+    }
+  }
+
+  function despejar(variable) {
+    const ecuacion = eqInput.value.trim();
+    if (!ecuacion) return;
+    fetch('/api/despejar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ecuacion, variable })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        formulaDisplay.innerHTML = `\\[ \\text{❌ ${data.error}} \\]`;
+        expresionTexto.textContent = 'Error';
+        MathJax.typesetPromise();
+        return;
+      }
+      const sol = data.soluciones[0];
+      if (sol && sol.latex) {
+        formulaDisplay.innerHTML = `\\(${sol.latex}\\)`;
+      } else {
+        formulaDisplay.innerHTML = `\\(${sol.expresion || '?'}\\)`;
+      }
+      expresionTexto.textContent = sol.expresion || sol.latex || '';
+      MathJax.typesetPromise();
+      generarCamposNumericos(data.variables, variable);
+      document.getElementById('step2').classList.add('active');
+      document.getElementById('step3').classList.add('active');
+    });
+  }
+
+  function generarCamposNumericos(variables, varDespejada) {
+    numGrid.innerHTML = '';
+    const otras = (variables || []).filter(v => v !== varDespejada);
+    if (otras.length === 0) {
+      numGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#5a7a9a;">✔️ No hay variables adicionales</div>';
+      return;
+    }
+    otras.forEach(v => {
+      const div = document.createElement('div');
+      div.className = 'num-field';
+      div.innerHTML = `<label>${v}</label><input type="number" id="val_${v}" placeholder="valor de ${v}" step="any" value="0">`;
+      numGrid.appendChild(div);
+    });
+  }
+
+  eqInput.addEventListener('input', function() {
+    const eq = this.value.trim();
+    if (!eq) { chipsContainer.innerHTML = '<span style="color:#5a7a9a;">(esperando ecuación)</span>'; return; }
+    fetch('/api/despejar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ecuacion: eq, variable: '' })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.variables) actualizarChips(data.variables);
+      else if (data.error) chipsContainer.innerHTML = `<span style="color:#ff4d6d;">⚠️ ${data.error}</span>`;
+      else chipsContainer.innerHTML = '<span style="color:#5a7a9a;">sin variables</span>';
+      document.getElementById('step1').classList.add('active');
+    });
+  });
+
+  calcularBtn.addEventListener('click', () => {
+    const ecuacion = eqInput.value.trim();
+    if (!ecuacion) { alert('Ingresa una ecuación'); return; }
+    let variable = currentVariable;
+    if (!variable) {
+      const selected = document.querySelector('.var-chip.selected');
+      if (selected) variable = selected.textContent.trim();
+      else { alert('Selecciona una variable a despejar'); return; }
+    }
+    const valores = {};
+    document.querySelectorAll('.num-field input').forEach(inp => {
+      const varName = inp.id.replace('val_', '');
+      valores[varName] = parseFloat(inp.value) || 0;
+    });
+    fetch('/api/calcular', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ecuacion, variable, valores })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { finalVal.textContent = 'Error: ' + data.error; return; }
+      finalLabel.textContent = data.variable + ' =';
+      finalVal.textContent = data.resultado;
+      document.getElementById('step4').classList.add('active');
+    });
+  });
+
+  document.getElementById('copy-analitico').onclick = () => {
+    const texto = expresionTexto.textContent;
+    if (texto && texto !== '---') navigator.clipboard.writeText(texto);
+  };
+  document.getElementById('copy-numerico').onclick = () => {
+    const valor = finalVal.textContent;
+    if (valor && valor !== '---') navigator.clipboard.writeText(valor);
+  };
+  document.getElementById('btn-nuevo').onclick = () => {
+    eqInput.value = '';
+    chipsContainer.innerHTML = '';
+    formulaDisplay.innerHTML = '\\[ \\text{Esperando ecuación...} \\]';
+    expresionTexto.textContent = '---';
+    numGrid.innerHTML = '';
+    finalVal.textContent = '---';
+    finalLabel.textContent = 'Resultado =';
+    currentVariable = null;
+    document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('step1').classList.add('active');
+    MathJax.typesetPromise();
+  };
+
+  // Cargar ecuación desde sidebar
+  document.querySelectorAll('.eq-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const eq = item.dataset.equation;
+      if (eq) {
+        eqInput.value = eq;
+        eqInput.dispatchEvent(new Event('input'));
+      }
+    });
+  });
+
+  if (eqInput.value.trim() !== '') eqInput.dispatchEvent(new Event('input'));
+});
+</script>
+</body>
+</html>

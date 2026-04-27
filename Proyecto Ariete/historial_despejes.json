@@ -1,0 +1,80 @@
+[
+  {
+    "timestamp": "2026-04-21T10:12:01.933434",
+    "ecuacion_original": "v^2 = 2 g h",
+    "variable_despejada": "v",
+    "soluciones_analiticas": [
+      "-sqrt(2)*sqrt(g*h)",
+      "sqrt(2)*sqrt(g*h)"
+    ],
+    "solucion_elegida": "sqrt(2)*sqrt(g*h)",
+    "latex_solucion": "\\sqrt{2} \\sqrt{g h}",
+    "valores_usados": {
+      "g": 9.81,
+      "h": 80.0
+    },
+    "resultado_numerico": 39.61817764612603
+  },
+  {
+    "timestamp": "2026-04-21T22:32:14.101325",
+    "ecuacion_original": "15 = 3.1416 * (0.25**2) * v",
+    "variable_despejada": "v",
+    "soluciones_analiticas": [
+      "76.3941940412529"
+    ],
+    "solucion_elegida": "76.3941940412529",
+    "latex_solucion": "76.3941940412529",
+    "valores_usados": {},
+    "resultado_numerico": 76.39419404125286,
+    "resultado_simbolico": null,
+    "es_complejo": false
+  },
+  {
+    "timestamp": "2026-04-21T23:58:17.064553",
+    "ecuacion_original": "Q = V A",
+    "variable_despejada": "A",
+    "soluciones_analiticas": [
+      "Q/V"
+    ],
+    "solucion_elegida": "Q/V",
+    "latex_solucion": "\\frac{Q}{V}",
+    "valores_usados": {
+      "Q": 50.0,
+      "V": 70.0
+    },
+    "resultado_numerico": 0.7142857142857143,
+    "error_matematico": false
+  },
+  {
+    "timestamp": "2026-04-22T17:28:19.489566",
+    "ecuacion_original": "Q = V A",
+    "variable_despejada": "V",
+    "solucion_elegida": "Q/A",
+    "resultado_numerico": null,
+    "error_matematico": false
+  },
+  {
+    "timestamp": "2026-04-22T17:29:05.434702",
+    "ecuacion_original": "Q - (pi * R**4 * delta_P) / (8 * eta * L) = 0",
+    "variable_despejada": "L",
+    "solucion_elegida": "pi*R**4*delta_P/(8*Q*eta)",
+    "resultado_numerico": null,
+    "error_matematico": false
+  },
+  {
+    "timestamp": "2026-04-22T20:38:14.487318",
+    "ecuacion_original": "vf^2 = vi^2 + 2 a d",
+    "variable_despejada": "d",
+    "solucion_elegida": "0",
+    "resultado_numerico": 0.0,
+    "error_matematico": false
+  },
+  {
+    "timestamp": "2026-04-22T20:55:41.192539",
+    "ecuacion_original": "vf^2 = vi^2 + 2 a d",
+    "variable_despejada": "d",
+    "solucion_elegida": "0",
+    "resultado_numerico": 0.0,
+    "error_matematico": false
+  }
+]
